@@ -1,0 +1,27 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local runtime data, models, binaries, and reports
+data/raw/
+data/external/
+data/qdrant/
+data/cache/
+tools/qdrant/
+eval/reports/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
