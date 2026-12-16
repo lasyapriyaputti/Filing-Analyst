@@ -1,0 +1,22 @@
+# Anthropic Claude API pricing in USD per 1,000,000 tokens.
+# Source: Anthropic Claude API pricing documentation (checked 2026-12-16).
+# Unlisted models return cost_usd = None (never guessed).
+
+models:
+  claude-sonnet-5-5:
+    input_per_mtok: "2.00"
+    output_per_mtok: "10.00"
+    cache_read_per_mtok: "0.10"
+    cache_creation_per_mtok: "2.50"
+
+  claude-haiku-5-5:
+    input_per_mtok: "0.10"
+    output_per_mtok: "0.50"
+    cache_read_per_mtok: "0.01"
+    cache_creation_per_mtok: "0.125"
+
+  claude-opus-5-5:
+    input_per_mtok: "4.00"
+    output_per_mtok: "20.00"
+    cache_read_per_mtok: "0.20"
+    cache_creation_per_mtok: "5.00"

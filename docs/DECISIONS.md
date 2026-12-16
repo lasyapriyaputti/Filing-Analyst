@@ -42,6 +42,12 @@ Decisions are seeded from [Filing_Analyst_Build_Spec.md](../Filing_Analyst_Build
 | DEC-30 | PowerShell scripts (`tasks.ps1`, `scripts/*.ps1`) replace Makefile. |
 | DEC-31 | Untrusted PDF parsing runs in an isolated subprocess (documented Windows limitation vs containers). |
 
+## Resolved Decisions (`U-*`)
+
+| ID | Resolution | Task |
+|---|---|---|
+| U-15 | Apply `COLLATE utf8mb4_bin` to `documents.file_sha256`, `chunks.content_hash`, `pipeline_configs.config_hash`, and `llm_cache.cache_key` in `0001_core.py` and `db/models.py`; Python repositories normalize SHA-256 hex strings to lowercase. | T-0.5 |
+
 ## Open Decisions (`U-01` .. `U-16`)
 
-Tracked in [STATUS.md](STATUS.md); none resolved yet as of T-0.2.
+Tracked in [STATUS.md](STATUS.md); remaining `U-01`..`U-14` and `U-16` are open as of T-0.5.

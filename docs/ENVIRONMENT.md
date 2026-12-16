@@ -28,3 +28,15 @@ Summary on host: **2/11 passed, 1 warning(s), 8 failed**.
    - `Test-NetConnection` calls `Write-Progress` and `Invoke-CimMethod`, which throw in non-interactive/restricted console hosts and block for ~15-20s on closed ports; `scripts/check_env.ps1` uses `System.Net.Sockets.TcpClient` with a 1500 ms timeout instead.
    - `Get-PSDrive` reports `0` and `Get-CimInstance` / `Get-Service` fail under restricted sandboxed hosts; `[System.IO.DriveInfo]` and `Microsoft.VisualBasic.Devices.ComputerInfo` work reliably in both environments.
 4. **Additional Section 11 env var:** `HF_HUB_DISABLE_SYMLINKS_WARNING` is also currently `<unset>` in User environment; set via `setx HF_HUB_DISABLE_SYMLINKS_WARNING 1` before downloading Hugging Face models.
+
+## T-0.4 Native Service Setup & Observed Blockers (2026-12-15)
+
+### Artifacts Added
+- `scripts/setup_mysql.sql`: creates schema `fa` (`utf8mb4`), creates `'fa'@'localhost'` and `'fa'@'127.0.0.1'` with `IDENTIFIED WITH caching_sha2_password`, and grants privileges on `fa.*` only. Replace the placeholder password before executing; never commit real credentials.
+- `config/qdrant.yaml` & `scripts/start_qdrant.ps1` (`.\tasks.ps1 qdrant`): enforce `127.0.0.1` binding (never `0.0.0.0`), HTTP `6333` / gRPC `6334`, persistent paths under `data\qdrant\`, and Qdrant version `>= 1.16.0`.
+- `tests/integration/test_services_up.py`: verifies MySQL (`SELECT 1`, `SELECT VERSION()` matching `8.4.*`, loopback host) and Qdrant (`>= 1.16.0`, loopback host, temporary collection create/delete).
+
+### Host Check & Integration Test Results (Updated after Host Setup)
+- **Qdrant binary (`tools\qdrant\qdrant.exe`):** `qdrant 1.20.4` (`>= 1.16.0`), started via `.\tasks.ps1 qdrant` bound to `127.0.0.1:6333` (HTTP) and `127.0.0.1:6334` (gRPC).
+- **Integration test run (`uv run pytest -m integration -k services_up` on host):** **2 passed, 11 deselected** (`test_mysql_services_up` verified loopback MySQL `8.4.x` + `SELECT 1`; `test_qdrant_services_up` verified loopback Qdrant `1.20.4` + temporary collection create/delete).
+- **Qdrant restart persistence check:** Created temporary collection `_test_persist_t04`, inserted point `id=1` (`{'check': 'persist'}`), stopped `qdrant`, restarted via `scripts/start_qdrant.ps1`, verified point `id=1` still present with identical payload, and deleted the temporary collection.

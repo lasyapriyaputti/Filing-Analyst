@@ -1,0 +1,11 @@
+# Native Windows Qdrant configuration (no Docker).
+# Always bind to 127.0.0.1 (never 0.0.0.0).
+
+storage:
+  storage_path: data/qdrant/storage
+  snapshots_path: data/qdrant/snapshots
+
+service:
+  host: 127.0.0.1
+  http_port: 6333
+  grpc_port: 6334

@@ -424,7 +424,7 @@ Behavioural parameters live **only** in these configs (never environment variabl
 ---
 ## 5. Data model (MySQL 8.4)
 
-22 tables in six groups: access, corpus, ops, queries, eval, advanced. The DDL below was **loaded into a real MySQL server (8.0.46, the newest available in the build sandbox) and its constraints were tested**; it has not been run on 8.4 yet, so task T-0.5 re-runs it on your 8.4 install `[VERIFIED on 8.0.46, UNVERIFIED on 8.4]`.
+22 tables in six groups: access, corpus, ops, queries, eval, advanced. The DDL below was **loaded into a real MySQL server (8.0.46, the newest available in the build sandbox) and its constraints were tested**; the 14 MVP tables were subsequently migrated and verified on MySQL `8.4.13` in T-0.5 (`0001_core`, with `query_logs.conversation_id` FK deferred to `0005_conversations` in T-7.6; remaining P7/P10 tables remain `[VERIFIED on 8.0.46, UNVERIFIED on 8.4]` until their migrations run).
 
 ### 5.1 Entity relationships
 
@@ -947,7 +947,7 @@ CREATE TABLE `eval_questions` (
   `answerable` BOOLEAN NOT NULL,
   `expected_refusal_code` VARCHAR(40),
   `question_type` VARCHAR(60),
-  `reasoning_type` VARCHAR(60),
+  `reasoning_type` VARCHAR(160),
   `gold_evidence` JSON,
   `company_id` CHAR(36),
   `tags` JSON NOT NULL DEFAULT (JSON_ARRAY()),
@@ -1043,7 +1043,7 @@ CREATE INDEX `idx_xbrl_lookup` ON `xbrl_facts` (`company_id`, `concept`, `period
 
 1. **IDs:** `CHAR(36)` UUIDs, `DEFAULT (UUID())` exists but the app should generate UUIDs itself (needed because MySQL has no `RETURNING`). T
 2. **Foreign keys must be table-level.** MySQL **ignores** inline `col ... REFERENCES t(id)`. The DDL declares `CONSTRAINT ... FOREIGN KEY`. T (FK violation rejected, cascade delete worked)
-3. **CHECK constraints are enforced** (8.0.16+). T (`role='hacker'` rejected)
+3. **CHECK constraints are enforced** (8.0.16+, verified on 8.4.13). T (`role='hacker'` rejected with MySQL error `3819` / SQLSTATE `HY000`; note PyMySQL raises `OperationalError` rather than `IntegrityError` for error `3819`)
 4. **Arrays are JSON** (`aliases`, `element_ids`, `tags`); defaults use expression defaults `DEFAULT (JSON_ARRAY())`. T
 5. **Times:** `DATETIME(6)` in **UTC** (`DEFAULT (UTC_TIMESTAMP(6))`), never `TIMESTAMP` (2038 limit). T
 6. **Reserved word:** `usage` is reserved, so the column is `token_usage`. Quote all identifiers in hand-written SQL. T
@@ -1057,12 +1057,12 @@ UPDATE jobs SET status='running', locked_by=@worker, attempts=attempts+1, heartb
 COMMIT;   -- then SELECT the row by id
 ```
 8. **Upserts:** `INSERT ... ON DUPLICATE KEY UPDATE`; "insert if absent" ⇒ `INSERT IGNORE` or catch error 1062.
-9. **Collation:** default `utf8mb4_0900_ai_ci` is case- and accent-insensitive. Hash columns (`file_sha256`, `content_hash`, `config_hash`) should be compared as lowercase hex; consider `COLLATE utf8mb4_bin` on them in migration 0001 (U-15).
+9. **Collation (`U-15` resolved in T-0.5):** default `utf8mb4_0900_ai_ci` is case- and accent-insensitive. Hash columns (`documents.file_sha256`, `chunks.content_hash`, `pipeline_configs.config_hash`, `llm_cache.cache_key`) use `COLLATE utf8mb4_bin` in `0001_core`, and Python repositories normalize SHA-256 digests to lowercase hex. T
 10. **Isolation:** workers should use `READ COMMITTED` to reduce gap locking; the SKIP LOCKED test above ran under the default `REPEATABLE READ` `[UNVERIFIED for READ COMMITTED]`.
 11. **JSON:** query with `JSON_EXTRACT`/`->>`; JSON columns cannot be indexed directly, so filterable fields are real columns.
 12. **Strict mode** (`STRICT_TRANS_TABLES`, default) must stay on so bad data errors instead of truncating.
 13. **8.4 auth:** create the app user with `caching_sha2_password` (default); do not enable `mysql_native_password` `[VERIFIED default]`.
-14. **Alembic:** use `server_default=sa.text("(JSON_OBJECT())")` style for expression defaults; one migration per task; never edit the DB by hand.
+14. **Alembic:** use `server_default=sa.text("(JSON_OBJECT())")` style for expression defaults and `sa.desc(sa.column("..."))` for `DESC` indexes (so SQLAlchemy does not parenthesize `DESC`); one migration per task; never edit the DB by hand. Note: in `0001_core`, `query_logs.conversation_id` has no FK yet because `conversations` is added in `0005_conversations` (T-7.6). T
 
 ### 5.3a Qdrant payload (per point)
 `chunk_id, document_id*, collection_id*, company_id*, ticker, form_type*, fiscal_year*(int), fiscal_period*, period_end, filed_date, item_code*, section_path, statement_type*, chunk_type, page_start, page_end, is_superseded*(bool), index_version` (`*` = payload index). Superseding a document ⇒ payload update, no re-embedding.
@@ -1199,7 +1199,7 @@ flowchart TB
 | `custom_followup_v1` | ≥ 20 `[IMPORTANT]` | conversations |
 | `planner_labels_v1` | ≥ 40 | planner accuracy |
 
-**Split:** `dev` if `sha256(external_id) mod 10 < 4` else `test` (~40/60); manifest `eval/splits/<dataset>_<version>.json` committed before any tuning and never edited (new version instead). FinanceBench evidence page base (0- or 1-based) **must be verified by eye in T-1.1** `[UNVERIFIED]`.
+**Split:** `dev` if `sha256(external_id) mod 10 < 4` else `test` (~40/60); manifest `eval/splits/<dataset>_<version>.json` committed before any tuning and never edited (new version instead). FinanceBench evidence page base verified **0-based** in T-1.1 (`evidence_page_num` checked against `3M_2018_10K.pdf`, `3M_2023Q2_10Q.pdf`, and `ADOBE_2015_10K.pdf`; converted to 1-based on load) `[VERIFIED]`.
 
 ### 9.2 Metrics
 - **Retrieval (deterministic):** doc recall@k, page hit@k (k=5,10,20), page recall@k, MRR, and *stage recall* after dense / BM25 / fused / reranked / final context.
@@ -1864,7 +1864,7 @@ DEC-10 modular monolith · DEC-11 MySQL source of truth + Qdrant index · DEC-12
 | U-12 | GPU availability | reranker latency T-5.4 |
 | U-13 | LLM support-check in verification | ablation T-6.4 |
 | U-14 | table serialisation (Markdown vs row sentences) | ablation T-4.3 |
-| U-15 | hash-column collation (`utf8mb4_bin`) | T-0.5 |
+| U-15 | hash-column collation (`utf8mb4_bin`) — **resolved in T-0.5** (`COLLATE utf8mb4_bin` on `file_sha256`, `content_hash`, `config_hash`, `cache_key` in `0001_core`) | T-0.5 |
 | U-16 | worker isolation level (`READ COMMITTED`) | T-7.3 |
 
 ### 14.4 Assumptions
