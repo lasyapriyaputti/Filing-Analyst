@@ -28,6 +28,7 @@ Summary on host: **2/11 passed, 1 warning(s), 8 failed**.
    - `Test-NetConnection` calls `Write-Progress` and `Invoke-CimMethod`, which throw in non-interactive/restricted console hosts and block for ~15-20s on closed ports; `scripts/check_env.ps1` uses `System.Net.Sockets.TcpClient` with a 1500 ms timeout instead.
    - `Get-PSDrive` reports `0` and `Get-CimInstance` / `Get-Service` fail under restricted sandboxed hosts; `[System.IO.DriveInfo]` and `Microsoft.VisualBasic.Devices.ComputerInfo` work reliably in both environments.
 4. **Additional Section 11 env var:** `HF_HUB_DISABLE_SYMLINKS_WARNING` is also currently `<unset>` in User environment; set via `setx HF_HUB_DISABLE_SYMLINKS_WARNING 1` before downloading Hugging Face models.
+5. **External LLM Provider (`DEC-14`, Groq-only):** Configure `GROQ_API_KEY` in `.env` (never committed; `₹0` monthly budget uses Groq free tier) before running live generation, judge evaluation, or recording Groq `b0_groq` baseline runs. Offline unit tests and replay mode require no API key.
 
 ## T-0.4 Native Service Setup & Observed Blockers (2026-12-15)
 

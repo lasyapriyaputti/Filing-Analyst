@@ -1,0 +1,30 @@
+name: b0_groq
+index_version: idx_pymupdf_c0_bgebase_v1
+parser:
+  name: pymupdf_baseline
+  ocr: false
+  table_structure: false
+chunker:
+  name: fixed_c0
+  chunk_size_tokens: 512
+  overlap_tokens: 64
+  context_header: false
+embedding:
+  model: BAAI/bge-base-en-v1.5
+  batch_size: 32
+retrieval:
+  mode: dense_only
+  top_k: 5
+  use_filters: false
+rerank:
+  enabled: false
+gate:
+  enabled: false
+generation:
+  provider: groq
+  model: openai/gpt-oss-120b
+  temperature: 0.0
+  max_tokens: 2048
+  prompt_version: b0_v1
+verify:
+  enabled: false

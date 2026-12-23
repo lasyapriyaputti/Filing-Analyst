@@ -13,7 +13,7 @@ SECTION_10_ENV_VARS = {
     "FA_DATABASE_URL",
     "FA_QDRANT_URL",
     "FA_QDRANT_API_KEY",
-    "ANTHROPIC_API_KEY",
+    "GROQ_API_KEY",
     "FA_EDGAR_USER_AGENT",
     "FA_EDGAR_MAX_RPS",
     "FA_DATA_DIR",
@@ -50,7 +50,7 @@ def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.unit
 def test_settings_reads_env_vars_and_masks_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
-    fake_anthropic = "sk-ant-fake-test-value-999"
+    fake_groq = "gsk_fake_test_value_999999"
     fake_api_key = "fa-fake-api-secret-888"
     fake_qdrant_key = "qd-fake-key-777"
     fake_db_url = "mysql+pymysql://fa:super-secret-db-pass@127.0.0.1:3306/fa?charset=utf8mb4"
@@ -59,7 +59,7 @@ def test_settings_reads_env_vars_and_masks_secrets(monkeypatch: pytest.MonkeyPat
     monkeypatch.setenv("FA_DATABASE_URL", fake_db_url)
     monkeypatch.setenv("FA_QDRANT_URL", "http://127.0.0.1:6333/")
     monkeypatch.setenv("FA_QDRANT_API_KEY", fake_qdrant_key)
-    monkeypatch.setenv("ANTHROPIC_API_KEY", fake_anthropic)
+    monkeypatch.setenv("GROQ_API_KEY", fake_groq)
     monkeypatch.setenv("FA_EDGAR_USER_AGENT", "TestAgent test@example.com")
     monkeypatch.setenv("FA_EDGAR_MAX_RPS", "5")
     monkeypatch.setenv("FA_DAILY_BUDGET_USD", "12.50")
@@ -74,11 +74,11 @@ def test_settings_reads_env_vars_and_masks_secrets(monkeypatch: pytest.MonkeyPat
     assert settings.daily_budget_usd == Decimal("12.50")
     assert settings.daily_max_llm_calls == 250
     assert settings.log_level == "DEBUG"
-    assert settings.anthropic_api_key is not None
-    assert settings.anthropic_api_key.get_secret_value() == fake_anthropic
+    assert settings.groq_api_key is not None
+    assert settings.groq_api_key.get_secret_value() == fake_groq
 
     rendered = f"{settings!r} {settings!s}"
-    for secret in (fake_anthropic, fake_api_key, fake_qdrant_key, "super-secret-db-pass"):
+    for secret in (fake_groq, fake_api_key, fake_qdrant_key, "super-secret-db-pass"):
         assert secret not in rendered
 
 

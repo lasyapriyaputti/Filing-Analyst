@@ -1,0 +1,914 @@
+{
+  "baseline_name": "b0_baseline",
+  "created_at": "2026-12-19T11:20:06.721653+00:00",
+  "config_path": "configs/pipelines/b0_baseline.yaml",
+  "config_name": "b0_baseline",
+  "config_hash": "7c983c95bbe55ee129ff120d4b701e182915dd0190ee90d5d8811177336e0ea8",
+  "index_version": "idx_pymupdf_c0_bgebase_v1",
+  "verification_status": "PARTIAL_OFFLINE_RETRIEVAL_ONLY",
+  "unverified_components": [
+    "LLM answer generation (blocked by blank ANTHROPIC_API_KEY and zero monthly API budget)",
+    "End-to-end numeric correctness, refusal rates, citation quality, and live USD cost",
+    "Judge-based correctness (also pending U-04 >= 30 human labels)"
+  ],
+  "primary_run_id": "0fccdfb0-6220-4ddd-8ac6-c73da81143a8",
+  "dev_run_id": "178fa8e5-996e-4a18-9847-fd7c03d9012b",
+  "dev_run_ids": [
+    "178fa8e5-996e-4a18-9847-fd7c03d9012b",
+    "329c71ce-d88c-4cce-9fdc-8c59fbef27cd",
+    "78e83a8f-b68f-4468-b035-83aca4ac2d95"
+  ],
+  "test_run_id": "0fccdfb0-6220-4ddd-8ac6-c73da81143a8",
+  "noise_floor_dev": {
+    "page_hit_at_5": [
+      0.375,
+      0.375,
+      0.375
+    ],
+    "doc_recall_at_5": [
+      0.9583333333333334,
+      0.9583333333333334,
+      0.9583333333333334
+    ],
+    "mrr": [
+      0.12222222222222223,
+      0.12222222222222223,
+      0.12222222222222223
+    ],
+    "latency_p50_ms": [
+      50.5,
+      36.0,
+      40.0
+    ],
+    "latency_p95_ms": [
+      65.0,
+      58.7,
+      53.699999999999996
+    ],
+    "latency_p50_stdev": 7.489,
+    "latency_p95_stdev": 5.662
+  },
+  "summary": {
+    "cost": {
+      "total_usd": 0.0,
+      "cost_per_correct_usd": null
+    },
+    "split": "test",
+    "counts": {
+      "errors": 43,
+      "completed": 43,
+      "dataset_questions": 43
+    },
+    "dataset": "financebench_open@v1",
+    "llm_mode": "replay",
+    "refusals": {
+      "true_answer": 0,
+      "over_refusal": 0,
+      "code_accuracy": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      },
+      "correct_refusal": 0,
+      "answerable_total": 0,
+      "over_refusal_rate": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      },
+      "unanswerable_total": 0,
+      "hallucinated_answer": 0,
+      "correct_refusal_rate": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      },
+      "hallucinated_answer_rate": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      }
+    },
+    "citations": {
+      "recall": {
+        "count": 0,
+        "point": 0.0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0
+      },
+      "precision": {
+        "count": 0,
+        "point": 0.0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0
+      },
+      "faithfulness": {
+        "count": 0,
+        "point": 0.0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0
+      }
+    },
+    "retrieval": {
+      "mrr": {
+        "count": 43,
+        "point": 0.12596899224806202,
+        "ci_lower": 0.04844961240310078,
+        "ci_upper": 0.21511627906976744
+      },
+      "page_hit_at_5": {
+        "point": 0.20930232558139536,
+        "trials": 43,
+        "ci_lower": 0.11422834220995602,
+        "ci_upper": 0.3520564271073644,
+        "successes": 9
+      },
+      "page_hit_at_10": {
+        "point": 0.20930232558139536,
+        "trials": 43,
+        "ci_lower": 0.11422834220995602,
+        "ci_upper": 0.3520564271073644,
+        "successes": 9
+      },
+      "doc_recall_at_5": {
+        "count": 43,
+        "point": 0.9302325581395348,
+        "ci_lower": 0.8372093023255814,
+        "ci_upper": 1.0
+      },
+      "page_recall_at_5": {
+        "count": 43,
+        "point": 0.20930232558139536,
+        "ci_lower": 0.09302325581395347,
+        "ci_upper": 0.32558139534883723
+      },
+      "page_recall_at_10": {
+        "count": 43,
+        "point": 0.20930232558139536,
+        "ci_lower": 0.09302325581395347,
+        "ci_upper": 0.32558139534883723
+      }
+    },
+    "latency_ms": {
+      "p50": 37.0,
+      "p95": 60.8,
+      "mean": 38.2093023255814,
+      "count": 43
+    },
+    "config_hash": "7c983c95bbe55ee129ff120d4b701e182915dd0190ee90d5d8811177336e0ea8",
+    "correctness": {
+      "judge": {
+        "point": 0.0,
+        "trials": 0,
+        "partial": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "incorrect": 0,
+        "successes": 0,
+        "calibrated": false
+      },
+      "numeric": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      }
+    },
+    "judge_model": null,
+    "pipeline_name": "b0_baseline",
+    "judge_calibrated": false,
+    "uncalibrated_judge_notice": "Judge-based correctness is uncalibrated (pending >= 30 human labels / U-04); do not treat uncalibrated judge numbers as verified."
+  },
+  "dev_summary": {
+    "cost": {
+      "total_usd": 0.0,
+      "cost_per_correct_usd": null
+    },
+    "split": "dev",
+    "counts": {
+      "errors": 24,
+      "completed": 24,
+      "dataset_questions": 24
+    },
+    "dataset": "financebench_open@v1",
+    "llm_mode": "replay",
+    "refusals": {
+      "true_answer": 0,
+      "over_refusal": 0,
+      "code_accuracy": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      },
+      "correct_refusal": 0,
+      "answerable_total": 0,
+      "over_refusal_rate": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      },
+      "unanswerable_total": 0,
+      "hallucinated_answer": 0,
+      "correct_refusal_rate": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      },
+      "hallucinated_answer_rate": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      }
+    },
+    "citations": {
+      "recall": {
+        "count": 0,
+        "point": 0.0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0
+      },
+      "precision": {
+        "count": 0,
+        "point": 0.0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0
+      },
+      "faithfulness": {
+        "count": 0,
+        "point": 0.0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0
+      }
+    },
+    "retrieval": {
+      "mrr": {
+        "count": 24,
+        "point": 0.12222222222222225,
+        "ci_lower": 0.05416666666666667,
+        "ci_upper": 0.19722222222222224
+      },
+      "page_hit_at_5": {
+        "point": 0.375,
+        "trials": 24,
+        "ci_lower": 0.21159367559548775,
+        "ci_upper": 0.5729003755732572,
+        "successes": 9
+      },
+      "page_hit_at_10": {
+        "point": 0.375,
+        "trials": 24,
+        "ci_lower": 0.21159367559548775,
+        "ci_upper": 0.5729003755732572,
+        "successes": 9
+      },
+      "doc_recall_at_5": {
+        "count": 24,
+        "point": 0.9583333333333334,
+        "ci_lower": 0.875,
+        "ci_upper": 1.0
+      },
+      "page_recall_at_5": {
+        "count": 24,
+        "point": 0.375,
+        "ci_lower": 0.16666666666666666,
+        "ci_upper": 0.5833333333333334
+      },
+      "page_recall_at_10": {
+        "count": 24,
+        "point": 0.375,
+        "ci_lower": 0.16666666666666666,
+        "ci_upper": 0.5833333333333334
+      }
+    },
+    "latency_ms": {
+      "p50": 50.5,
+      "p95": 65.0,
+      "mean": 48.75,
+      "count": 24
+    },
+    "config_hash": "7c983c95bbe55ee129ff120d4b701e182915dd0190ee90d5d8811177336e0ea8",
+    "correctness": {
+      "judge": {
+        "point": 0.0,
+        "trials": 0,
+        "partial": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "incorrect": 0,
+        "successes": 0,
+        "calibrated": false
+      },
+      "numeric": {
+        "point": 0.0,
+        "trials": 0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.0,
+        "successes": 0
+      }
+    },
+    "judge_model": null,
+    "pipeline_name": "b0_baseline",
+    "judge_calibrated": false,
+    "uncalibrated_judge_notice": "Judge-based correctness is uncalibrated (pending >= 30 human labels / U-04); do not treat uncalibrated judge numbers as verified."
+  },
+  "datasets": {
+    "financebench_open@v1": {
+      "dev_run_ids": [
+        "178fa8e5-996e-4a18-9847-fd7c03d9012b",
+        "329c71ce-d88c-4cce-9fdc-8c59fbef27cd",
+        "78e83a8f-b68f-4468-b035-83aca4ac2d95"
+      ],
+      "test_run_id": "0fccdfb0-6220-4ddd-8ac6-c73da81143a8",
+      "dev_summary": {
+        "cost": {
+          "total_usd": 0.0,
+          "cost_per_correct_usd": null
+        },
+        "split": "dev",
+        "counts": {
+          "errors": 24,
+          "completed": 24,
+          "dataset_questions": 24
+        },
+        "dataset": "financebench_open@v1",
+        "llm_mode": "replay",
+        "refusals": {
+          "true_answer": 0,
+          "over_refusal": 0,
+          "code_accuracy": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "correct_refusal": 0,
+          "answerable_total": 0,
+          "over_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "unanswerable_total": 0,
+          "hallucinated_answer": 0,
+          "correct_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "hallucinated_answer_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "citations": {
+          "recall": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "precision": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "faithfulness": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          }
+        },
+        "retrieval": {
+          "mrr": {
+            "count": 24,
+            "point": 0.12222222222222225,
+            "ci_lower": 0.05416666666666667,
+            "ci_upper": 0.19722222222222224
+          },
+          "page_hit_at_5": {
+            "point": 0.375,
+            "trials": 24,
+            "ci_lower": 0.21159367559548775,
+            "ci_upper": 0.5729003755732572,
+            "successes": 9
+          },
+          "page_hit_at_10": {
+            "point": 0.375,
+            "trials": 24,
+            "ci_lower": 0.21159367559548775,
+            "ci_upper": 0.5729003755732572,
+            "successes": 9
+          },
+          "doc_recall_at_5": {
+            "count": 24,
+            "point": 0.9583333333333334,
+            "ci_lower": 0.875,
+            "ci_upper": 1.0
+          },
+          "page_recall_at_5": {
+            "count": 24,
+            "point": 0.375,
+            "ci_lower": 0.16666666666666666,
+            "ci_upper": 0.5833333333333334
+          },
+          "page_recall_at_10": {
+            "count": 24,
+            "point": 0.375,
+            "ci_lower": 0.16666666666666666,
+            "ci_upper": 0.5833333333333334
+          }
+        },
+        "latency_ms": {
+          "p50": 50.5,
+          "p95": 65.0,
+          "mean": 48.75,
+          "count": 24
+        },
+        "config_hash": "7c983c95bbe55ee129ff120d4b701e182915dd0190ee90d5d8811177336e0ea8",
+        "correctness": {
+          "judge": {
+            "point": 0.0,
+            "trials": 0,
+            "partial": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "incorrect": 0,
+            "successes": 0,
+            "calibrated": false
+          },
+          "numeric": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "judge_model": null,
+        "pipeline_name": "b0_baseline",
+        "judge_calibrated": false,
+        "uncalibrated_judge_notice": "Judge-based correctness is uncalibrated (pending >= 30 human labels / U-04); do not treat uncalibrated judge numbers as verified."
+      },
+      "test_summary": {
+        "cost": {
+          "total_usd": 0.0,
+          "cost_per_correct_usd": null
+        },
+        "split": "test",
+        "counts": {
+          "errors": 43,
+          "completed": 43,
+          "dataset_questions": 43
+        },
+        "dataset": "financebench_open@v1",
+        "llm_mode": "replay",
+        "refusals": {
+          "true_answer": 0,
+          "over_refusal": 0,
+          "code_accuracy": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "correct_refusal": 0,
+          "answerable_total": 0,
+          "over_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "unanswerable_total": 0,
+          "hallucinated_answer": 0,
+          "correct_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "hallucinated_answer_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "citations": {
+          "recall": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "precision": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "faithfulness": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          }
+        },
+        "retrieval": {
+          "mrr": {
+            "count": 43,
+            "point": 0.12596899224806202,
+            "ci_lower": 0.04844961240310078,
+            "ci_upper": 0.21511627906976744
+          },
+          "page_hit_at_5": {
+            "point": 0.20930232558139536,
+            "trials": 43,
+            "ci_lower": 0.11422834220995602,
+            "ci_upper": 0.3520564271073644,
+            "successes": 9
+          },
+          "page_hit_at_10": {
+            "point": 0.20930232558139536,
+            "trials": 43,
+            "ci_lower": 0.11422834220995602,
+            "ci_upper": 0.3520564271073644,
+            "successes": 9
+          },
+          "doc_recall_at_5": {
+            "count": 43,
+            "point": 0.9302325581395348,
+            "ci_lower": 0.8372093023255814,
+            "ci_upper": 1.0
+          },
+          "page_recall_at_5": {
+            "count": 43,
+            "point": 0.20930232558139536,
+            "ci_lower": 0.09302325581395347,
+            "ci_upper": 0.32558139534883723
+          },
+          "page_recall_at_10": {
+            "count": 43,
+            "point": 0.20930232558139536,
+            "ci_lower": 0.09302325581395347,
+            "ci_upper": 0.32558139534883723
+          }
+        },
+        "latency_ms": {
+          "p50": 37.0,
+          "p95": 60.8,
+          "mean": 38.2093023255814,
+          "count": 43
+        },
+        "config_hash": "7c983c95bbe55ee129ff120d4b701e182915dd0190ee90d5d8811177336e0ea8",
+        "correctness": {
+          "judge": {
+            "point": 0.0,
+            "trials": 0,
+            "partial": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "incorrect": 0,
+            "successes": 0,
+            "calibrated": false
+          },
+          "numeric": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "judge_model": null,
+        "pipeline_name": "b0_baseline",
+        "judge_calibrated": false,
+        "uncalibrated_judge_notice": "Judge-based correctness is uncalibrated (pending >= 30 human labels / U-04); do not treat uncalibrated judge numbers as verified."
+      }
+    },
+    "custom_unanswerable@v1": {
+      "dev_run_ids": [
+        "6276e6cf-46b8-4531-93e1-0f8dbdc6490e",
+        "d1d85273-f17e-4be1-a8e1-af0871f0d7fb",
+        "38fae378-614a-4760-971d-c8c04d28364a"
+      ],
+      "test_run_id": "77099efe-18a4-4a4c-bbec-f2a9c96084cf",
+      "dev_summary": {
+        "cost": {
+          "total_usd": 0.0,
+          "cost_per_correct_usd": null
+        },
+        "split": "dev",
+        "counts": {
+          "errors": 14,
+          "completed": 14,
+          "dataset_questions": 14
+        },
+        "dataset": "custom_unanswerable@v1",
+        "llm_mode": "replay",
+        "refusals": {
+          "true_answer": 0,
+          "over_refusal": 0,
+          "code_accuracy": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "correct_refusal": 0,
+          "answerable_total": 0,
+          "over_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "unanswerable_total": 0,
+          "hallucinated_answer": 0,
+          "correct_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "hallucinated_answer_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "citations": {
+          "recall": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "precision": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "faithfulness": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          }
+        },
+        "retrieval": {
+          "mrr": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "page_hit_at_5": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "page_hit_at_10": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "doc_recall_at_5": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "page_recall_at_5": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "page_recall_at_10": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          }
+        },
+        "latency_ms": {
+          "p50": 47.5,
+          "p95": 61.7,
+          "mean": 46.285714285714285,
+          "count": 14
+        },
+        "config_hash": "7c983c95bbe55ee129ff120d4b701e182915dd0190ee90d5d8811177336e0ea8",
+        "correctness": {
+          "judge": {
+            "point": 0.0,
+            "trials": 0,
+            "partial": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "incorrect": 0,
+            "successes": 0,
+            "calibrated": false
+          },
+          "numeric": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "judge_model": null,
+        "pipeline_name": "b0_baseline",
+        "judge_calibrated": false,
+        "uncalibrated_judge_notice": "Judge-based correctness is uncalibrated (pending >= 30 human labels / U-04); do not treat uncalibrated judge numbers as verified."
+      },
+      "test_summary": {
+        "cost": {
+          "total_usd": 0.0,
+          "cost_per_correct_usd": null
+        },
+        "split": "test",
+        "counts": {
+          "errors": 28,
+          "completed": 28,
+          "dataset_questions": 28
+        },
+        "dataset": "custom_unanswerable@v1",
+        "llm_mode": "replay",
+        "refusals": {
+          "true_answer": 0,
+          "over_refusal": 0,
+          "code_accuracy": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "correct_refusal": 0,
+          "answerable_total": 0,
+          "over_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "unanswerable_total": 0,
+          "hallucinated_answer": 0,
+          "correct_refusal_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "hallucinated_answer_rate": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "citations": {
+          "recall": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "precision": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "faithfulness": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          }
+        },
+        "retrieval": {
+          "mrr": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "page_hit_at_5": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "page_hit_at_10": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          },
+          "doc_recall_at_5": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "page_recall_at_5": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          },
+          "page_recall_at_10": {
+            "count": 0,
+            "point": 0.0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0
+          }
+        },
+        "latency_ms": {
+          "p50": 44.5,
+          "p95": 68.65,
+          "mean": 45.035714285714285,
+          "count": 28
+        },
+        "config_hash": "7c983c95bbe55ee129ff120d4b701e182915dd0190ee90d5d8811177336e0ea8",
+        "correctness": {
+          "judge": {
+            "point": 0.0,
+            "trials": 0,
+            "partial": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "incorrect": 0,
+            "successes": 0,
+            "calibrated": false
+          },
+          "numeric": {
+            "point": 0.0,
+            "trials": 0,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "successes": 0
+          }
+        },
+        "judge_model": null,
+        "pipeline_name": "b0_baseline",
+        "judge_calibrated": false,
+        "uncalibrated_judge_notice": "Judge-based correctness is uncalibrated (pending >= 30 human labels / U-04); do not treat uncalibrated judge numbers as verified."
+      }
+    }
+  },
+  "prompt_token_estimate": {
+    "dev_prompt_chars_mean": 13395.3,
+    "dev_prompt_chars_max": 15684,
+    "measured_api_cost_usd": 0.0
+  }
+}

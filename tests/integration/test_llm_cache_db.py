@@ -29,7 +29,7 @@ class _AnswerPayload(BaseModel):
 
 
 class _SequencedFakeProvider:
-    provider_name = "anthropic"
+    provider_name = "groq"
 
     def __init__(self, outcomes: Sequence[ProviderResult | Exception]) -> None:
         self._outcomes = list(outcomes)
@@ -87,32 +87,33 @@ def test_mysql_live_cache_hit_usage_and_cost(
             [
                 ProviderResult(
                     text="Cached MySQL answer",
-                    model="claude-haiku-5-5",
+                    model="openai/gpt-oss-120b",
                     usage=TokenUsage(
                         input_tokens=1000,
                         output_tokens=100,
                         cache_read_input_tokens=500,
-                        cache_creation_input_tokens=200,
+                        cache_creation_input_tokens=0,
                     ),
-                    stop_reason="end_turn",
+                    stop_reason="stop",
                 )
             ]
         )
         client = LLMClient(provider, cache=cache, pricing=pricing, mode="live")
 
-        first = client.complete(msgs, model="claude-haiku-5-5", temperature=0)
+        first = client.complete(msgs, model="openai/gpt-oss-120b", temperature=0)
         keys_to_clean.append(first.cache_key)
         assert first.cached is False
         assert provider.calls == 1
         assert first.usage.total_tokens == 1100
-        assert first.cost_usd == Decimal("0.000180")
+        # 1000 * $0.33/M + 100 * $0.71/M + 500 * $0.17/M = $0.000486
+        assert first.cost_usd == Decimal("0.000486")
 
-        second = client.complete(msgs, model="claude-haiku-5-5", temperature=0)
+        second = client.complete(msgs, model="openai/gpt-oss-120b", temperature=0)
         assert second.cached is True
         assert provider.calls == 1
         assert second.text == "Cached MySQL answer"
         assert second.usage == first.usage
-        assert second.cost_usd == Decimal("0.000180")
+        assert second.cost_usd == Decimal("0.000486")
 
         with factory() as session:
             row = session.execute(
@@ -122,7 +123,7 @@ def test_mysql_live_cache_hit_usage_and_cost(
                 ),
                 {"k": first.cache_key},
             ).one()
-            assert row == (1000, 100, Decimal("0.000180"), 1)
+            assert row == (1000, 100, Decimal("0.000486"), 1)
     finally:
         _delete_cache_keys(factory, keys_to_clean)
 
@@ -161,7 +162,7 @@ def test_mysql_record_replay_missing_price_and_replay_miss(
         with pytest.raises(ReplayCacheMissError):
             replayer.complete(
                 [{"role": "user", "content": f"Never recorded {uuid4()}"}],
-                model="claude-haiku-5-5",
+                model="openai/gpt-oss-120b",
             )
     finally:
         _delete_cache_keys(factory, keys_to_clean)
@@ -181,19 +182,19 @@ def test_mysql_temp_nonzero_and_errors_do_not_poison_cache(
     try:
         temp_provider = _SequencedFakeProvider(
             [
-                ProviderResult(text="sample-1", model="claude-haiku-5-5"),
-                ProviderResult(text="sample-2", model="claude-haiku-5-5"),
+                ProviderResult(text="sample-1", model="openai/gpt-oss-120b"),
+                ProviderResult(text="sample-2", model="openai/gpt-oss-120b"),
             ]
         )
         client = LLMClient(temp_provider, cache=cache, pricing=pricing, mode="live")
         r1 = client.complete(
             [{"role": "user", "content": prompt_temp}],
-            model="claude-haiku-5-5",
+            model="openai/gpt-oss-120b",
             temperature=0.3,
         )
         r2 = client.complete(
             [{"role": "user", "content": prompt_temp}],
-            model="claude-haiku-5-5",
+            model="openai/gpt-oss-120b",
             temperature=0.3,
         )
         assert r1.cache_key is None
@@ -205,7 +206,7 @@ def test_mysql_temp_nonzero_and_errors_do_not_poison_cache(
                 TransientProviderError("temporary outage"),
                 ProviderResult(
                     text='{"answer": 99}',
-                    model="claude-haiku-5-5",
+                    model="openai/gpt-oss-120b",
                     usage=TokenUsage(input_tokens=100, output_tokens=10),
                 ),
             ]
@@ -222,7 +223,7 @@ def test_mysql_temp_nonzero_and_errors_do_not_poison_cache(
         )
         ok = retry_client.complete(
             [{"role": "user", "content": prompt_err}],
-            model="claude-haiku-5-5",
+            model="openai/gpt-oss-120b",
             schema=_AnswerPayload,
             temperature=0,
         )
@@ -234,10 +235,10 @@ def test_mysql_temp_nonzero_and_errors_do_not_poison_cache(
         fatal_client = LLMClient(fatal_provider, cache=cache, pricing=pricing, mode="live")
         fatal_msgs: list[LLMMessage] = [{"role": "user", "content": f"Fatal {uuid4()}"}]
         with pytest.raises(ProviderError):
-            fatal_client.complete(fatal_msgs, model="claude-haiku-5-5", temperature=0)
+            fatal_client.complete(fatal_msgs, model="openai/gpt-oss-120b", temperature=0)
 
         replayer = LLMClient(None, cache=cache, pricing=pricing, mode="replay")
         with pytest.raises(ReplayCacheMissError):
-            replayer.complete(fatal_msgs, model="claude-haiku-5-5", temperature=0)
+            replayer.complete(fatal_msgs, model="openai/gpt-oss-120b", temperature=0)
     finally:
         _delete_cache_keys(factory, keys_to_clean)

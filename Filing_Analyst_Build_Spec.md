@@ -137,7 +137,7 @@ Version policy: no library versions are hard-coded here. Task T-0.2 pins exact v
 | Dense embeddings | sentence-transformers + `BAAI/bge-base-en-v1.5` | bge-small, bge-m3 | Starting point; final choice by ablation (U-02). Read vector size from the model |
 | Sparse/BM25 | fastembed `Qdrant/bm25`, IDF modifier | Qdrant full-text index | Confirmed by spike T-5.1 (U-10) |
 | Reranker | `BAAI/bge-reranker-v2-m3` (CrossEncoder) | smaller cross-encoders, hosted rerank | Apache-2.0 `[VERIFIED]`, ~2.3 GB; slow on CPU, mitigate with fewer candidates + cache |
-| LLM | **Anthropic API** behind a provider interface: `claude-sonnet-5-5` (generation), `claude-haiku-5-5` (planner/gate), judge undecided (U-04) | OpenAI, local models | Verify model ids/prices on the provider's pages before use `[UNVERIFIED]` |
+| LLM | **Groq API** (`groq` SDK, sole external provider) behind `LLMProvider`: `openai/gpt-oss-120b` (generation & initial judge; U-04) | Anthropic (retired), OpenAI, local models | Groq list pricing verified on `https://groq.com/pricing`; free-tier usage has no paid billing (`DEC-14`) |
 | Orchestration | Plain Python pipeline; **no LangChain**; LangGraph only for agent mode `[ADVANCED]` | LlamaIndex | Each stage stays testable and swappable |
 | API | FastAPI + Uvicorn + Pydantic v2 | Flask | Typed validation, OpenAPI |
 | Jobs | **MySQL table + worker** using `FOR UPDATE SKIP LOCKED` | Celery+Redis | No extra service. Tested pattern in Section 5.3 `[VERIFIED in sandbox, 8.0.46]` |
@@ -180,7 +180,7 @@ flowchart TB
   end
   subgraph g4["External services"]
     edgar["SEC EDGAR<br/>(filings, XBRL)"]
-    llm["Anthropic API<br/>(Claude models)"]
+    llm["Groq API<br/>(sole external LLM provider)"]
     hf["Hugging Face Hub<br/>(model weights, one-time)"]
     fb["FinanceBench repo<br/>(PDFs + questions, one-time)"]
   end
@@ -221,7 +221,7 @@ flowchart LR
   wk --> qd
   wk --> files
   wk -->|"HTTPS, User-Agent, 8 req/s"| edgar["SEC EDGAR"]
-  api -->|"HTTPS"| llm["Anthropic API"]
+  api -->|"HTTPS"| llm["Groq API"]
   wk -->|"HTTPS"| llm
   gh["GitHub Actions (GitHub's machines)"] -.->|"lint, tests, smoke eval"| repo["Repository"]
 ```
@@ -414,8 +414,8 @@ retrieval: {k_dense: 50, k_sparse: 50, fusion: rrf, rrf_k: 60, k_fused: 30, rela
 rewrite: {enabled: true, synonyms_file: config/finance_synonyms.yaml}
 rerank: {enabled: true, model: BAAI/bge-reranker-v2-m3, top_k: 8, max_length: 1024, diversity: true}
 gate: {enabled: true, tau_low: null, llm_check: true}   # set from dev calibration (T-6.5)
-generation: {model: claude-sonnet-5-5, temperature: 0, evidence_token_budget: 6000}
-planner: {model: claude-haiku-5-5, temperature: 0}
+generation: {provider: groq, model: openai/gpt-oss-120b, temperature: 0, evidence_token_budget: 6000}   # active Groq config: configs/pipelines/b0_groq.yaml (b0_baseline.yaml is historical Anthropic record only)
+planner: {model: openai/gpt-oss-120b, temperature: 0}
 verify: {quote_check: true, number_check: true, support_check: false, repair_retries: 1}
 conflict: {enabled: true, rel_threshold: 0.005}
 ```
@@ -1242,7 +1242,7 @@ filing-analyst/
 ├── scripts/   check_env.ps1  setup_mysql.sql  start_qdrant.ps1  dev.ps1  backup.ps1  analyse_financebench.py  compare_parsers.py  spike_hybrid.py
 ├── src/filing_analyst/
 │   settings.py logging.py timing.py types.py
-│   db/ (models.py session.py repositories/)   llm/ (client.py anthropic_provider.py cache.py pricing.py)
+│   db/ (models.py session.py repositories/)   llm/ (client.py groq_provider.py cache.py pricing.py)
 │   ingest/ (edgar_client.py rate_limit.py validator.py financebench.py)
 │   parse/ (docling_parser.py baseline_parser.py structure.py units.py numbers.py isolate.py)
 │   chunk/ (fixed.py structure_aware.py tables.py metadata.py)
@@ -1258,13 +1258,13 @@ filing-analyst/
 ```
 Rules: `settings.py` is the only reader of environment variables · `index/qdrant_store.py` is the only Qdrant writer and `retrieve/hybrid.py` the only reader and it requires a `Principal` · `reason/verifier.py` and `calculator.py` never import an LLM client · `evaluate/` imports `pipeline/`, never the reverse · `configs/pipelines/*` and `eval/splits/*` are never edited after use (copy to a new name) · schema changes only through Alembic.
 
-Environment variables (names only): `FA_ENV, FA_DATABASE_URL, FA_QDRANT_URL, FA_QDRANT_API_KEY, ANTHROPIC_API_KEY, FA_EDGAR_USER_AGENT, FA_EDGAR_MAX_RPS (8), FA_DATA_DIR, FA_HF_HOME, FA_DEFAULT_PIPELINE, FA_DAILY_BUDGET_USD, FA_DAILY_MAX_LLM_CALLS, FA_LOG_LEVEL, FA_LOG_RETENTION_DAYS, FA_API_URL, FA_API_KEY, FA_MAX_UPLOAD_MB (60), FA_MAX_PAGES (600)`.
+Environment variables (names only): `FA_ENV, FA_DATABASE_URL, FA_QDRANT_URL, FA_QDRANT_API_KEY, GROQ_API_KEY, FA_EDGAR_USER_AGENT, FA_EDGAR_MAX_RPS (8), FA_DATA_DIR, FA_HF_HOME, FA_DEFAULT_PIPELINE, FA_DAILY_BUDGET_USD, FA_DAILY_MAX_LLM_CALLS, FA_LOG_LEVEL, FA_LOG_RETENTION_DAYS, FA_API_URL, FA_API_KEY, FA_MAX_UPLOAD_MB (60), FA_MAX_PAGES (600)`.
 
 ---
 
 ## 11. Windows setup (no Docker) `[T-0.1 probed host; see docs/ENVIRONMENT.md — uv/Python 3.12/MySQL 8.4/Qdrant not yet installed]`
 
-Prerequisites: Windows 10/11 64-bit · ~15 GB free disk (models + data, estimate) · 16 GB RAM recommended (reranker + parser; current host has 7.82 GB) · Git · an Anthropic API key · a real e-mail for the SEC User-Agent.
+Prerequisites: Windows 10/11 64-bit · ~15 GB free disk (models + data, estimate) · 16 GB RAM recommended (reranker + parser; current host has 7.82 GB) · Git · a Groq API key (`GROQ_API_KEY`) · a real e-mail for the SEC User-Agent.
 
 ```powershell
 # 1. Python tooling (run in PowerShell)
@@ -1397,8 +1397,8 @@ flowchart TB
 - **Watch out:** inline `REFERENCES` (ignored by MySQL); `usage` reserved word; TIMESTAMP instead of DATETIME.
 
 #### T-0.6 LLM client with cache, usage and cost `[MVP]`
-- **Do:** provider protocol (`complete(messages, model, schema=None, tools=None, temperature=0)`); Anthropic implementation; canonical-JSON request hash → `llm_cache`; modes `live | replay | record`; retries with backoff; usage capture; `pricing.yaml` loader returning `None` cost if price missing; Pydantic-validated structured output with one repair retry.
-- **Files changed:** new `src/filing_analyst/llm/client.py`, `anthropic_provider.py`, `cache.py`, `pricing.py`, `config/pricing.yaml`, `tests/unit/test_llm_client.py`; modified `db/repositories/` (add `llm_cache.py`).
+- **Do:** provider protocol (`complete(messages, model, schema=None, tools=None, temperature=0)`); Groq-only implementation (`GroqProvider` using `GROQ_API_KEY`, rejecting non-empty `tools` explicitly); canonical-JSON request hash → `llm_cache`; modes `live | replay | record`; retries with backoff (`Retry-After` honored); usage capture; `pricing.yaml` loader returning `None` cost if price missing; Pydantic-validated structured output with one repair retry.
+- **Files changed:** new `src/filing_analyst/llm/client.py`, `groq_provider.py`, `cache.py`, `pricing.py`, `config/pricing.yaml`, `tests/unit/test_llm_client.py`; modified `db/repositories/` (add `llm_cache.py`).
 - **Depends on:** T-0.3, T-0.5.
 - **Verify:** unit tests with a fake provider: second identical call served from cache; replay miss raises; missing price ⇒ cost `None`; no key in logs.
 - **Done when:** one real call recorded and replayed offline.
@@ -1845,7 +1845,7 @@ Tuning on test · changing two things per ladder row · hard-coded embedding siz
 DEC-01 SEC 10-K/10-Q domain · DEC-02 FinanceBench + custom unanswerable/multi-hop sets · DEC-03 fixed corpus of 3-5 companies · DEC-04 refuse outside the corpus · DEC-05 eval-first with frozen baseline and ablations · DEC-06 page citations, code arithmetic, refusals · DEC-07 incremental update via a manual command · DEC-08 agent mode only if it beats the pipeline · DEC-09 upload is an optional extra · **DEC-27 MySQL 8.4 replaces PostgreSQL** · **DEC-28 no Docker; native Windows processes** · **DEC-29 scope and complexity unchanged by DEC-27/28**.
 
 ### 14.2 Recommended `[RECOMMENDED]`
-DEC-10 modular monolith · DEC-11 MySQL source of truth + Qdrant index · DEC-12 Docling main, PyMuPDF baseline · DEC-13 bge-base + bge-reranker-v2-m3 to start · DEC-14 Anthropic behind a provider interface · DEC-15 plain Python pipeline, no LangChain · DEC-16 Streamlit · DEC-17 MySQL-backed job queue (`SKIP LOCKED`) · DEC-18 hashed API keys, roles, collection ACL · DEC-20 hash-based 40/60 split, frozen · DEC-21 structured claims verified by code · DEC-22 Decimal calculator, whitelist · DEC-23 MVP corpus from FinanceBench PDFs · DEC-24 nullable citation page · DEC-25 temperature 0, cached LLM calls, hashed configs · DEC-26 behaviour only in experiment configs · DEC-30 PowerShell scripts replace Makefile · DEC-31 parser runs in an isolated subprocess (weaker than a container; documented).
+DEC-10 modular monolith · DEC-11 MySQL source of truth + Qdrant index · DEC-12 Docling main, PyMuPDF baseline · DEC-13 bge-base + bge-reranker-v2-m3 to start · DEC-14 Groq sole external LLM provider behind `LLMProvider` (Anthropic removed; historical Anthropic B0 records preserved separately) · DEC-15 plain Python pipeline, no LangChain · DEC-16 Streamlit · DEC-17 MySQL-backed job queue (`SKIP LOCKED`) · DEC-18 hashed API keys, roles, collection ACL · DEC-20 hash-based 40/60 split, frozen · DEC-21 structured claims verified by code · DEC-22 Decimal calculator, whitelist · DEC-23 MVP corpus from FinanceBench PDFs · DEC-24 nullable citation page · DEC-25 temperature 0, cached LLM calls, hashed configs · DEC-26 behaviour only in experiment configs · DEC-30 PowerShell scripts replace Makefile · DEC-31 parser runs in an isolated subprocess (weaker than a container; documented).
 
 ### 14.3 Unresolved `[UNRESOLVED]` (resolve by the stated task, never by guessing)
 | ID | Question | Decided by |
@@ -1856,7 +1856,7 @@ DEC-10 modular monolith · DEC-11 MySQL source of truth + Qdrant index · DEC-12
 | U-04 | judge model/rubric | calibration T-3.2 |
 | U-05 | HTML/inline-XBRL ingestion | spike T-7.4 |
 | U-06 | budget caps | measured cost T-3.6 |
-| U-07 | which 3-5 companies | coverage analysis T-1.2 |
+| U-07 | which 3-5 companies — **resolved in T-1.2** (5 core companies gave 38 Qs `< 60`; added 5 companies' `10-K`/`10-Q` docs for 10 companies, 25 docs, 67 usable Qs in `corpus_v1.yaml`) | coverage analysis T-1.2 |
 | U-08 | repo licence (FinanceBench data is non-commercial; PyMuPDF AGPL) | owner, before publishing |
 | U-09 | project name (working title "Filing Analyst") | owner |
 | U-10 | BM25 implementation | spike T-5.1 |
@@ -1868,7 +1868,7 @@ DEC-10 modular monolith · DEC-11 MySQL source of truth + Qdrant index · DEC-12
 | U-16 | worker isolation level (`READ COMMITTED`) | T-7.3 |
 
 ### 14.4 Assumptions
-One developer part time · Windows 10/11 PC with ≥ 16 GB RAM, no GPU · internet + Anthropic key available · FinanceBench open sample downloadable with the described structure and enough usable questions (≥ ~60) for the chosen documents · text-based English PDFs · Docling handles the corpus acceptably · owner fills `pricing.yaml` · model ids in Section 2 are valid when work starts.
+One developer part time · Windows 10/11 PC with ≥ 16 GB RAM, no GPU · internet + Groq API key (`GROQ_API_KEY`, free tier) available · FinanceBench open sample downloadable with the described structure and enough usable questions (≥ ~60) for the chosen documents · text-based English PDFs · Docling handles the corpus acceptably · owner verifies `pricing.yaml` · model ids in Section 2 are valid when work starts.
 
 ### 14.5 Known limitations
 Answers only from indexed filings · faithful to documents, not to truth · page citations only for PDFs · small eval sets ⇒ wide intervals · LLM judge noise · imperfect table parsing · no multilingual/images · single instance (limits and caches per process) · parser isolation weaker than containers · not security-certified · not financial advice.
@@ -1939,7 +1939,7 @@ you ran with their output, what you verified, and what you did not verify. Stop 
 | Reciprocal Rank Fusion (Cormack et al. 2009) | https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf | [VERIFIED] |
 | LangGraph | https://docs.langchain.com/oss/python/langgraph/overview | [VERIFIED] |
 | Ragas | https://github.com/explodinggradients/ragas | [VERIFIED] |
-| Anthropic docs (model list, pricing) | https://docs.claude.com/ | [UNVERIFIED] |
+| Groq docs (models, pricing, OpenAI-compatible JSON schema) | https://console.groq.com/docs · https://groq.com/pricing | [VERIFIED 2026-12-19] |
 | uv, ruff, FastAPI, Pydantic, SQLAlchemy, Alembic, PyMySQL, sentence-transformers, fastembed, Streamlit, Typer, pytest | https://docs.astral.sh/uv/ · https://docs.astral.sh/ruff/ · https://fastapi.tiangolo.com/ · https://docs.pydantic.dev/ · https://docs.sqlalchemy.org/ · https://alembic.sqlalchemy.org/ · https://pymysql.readthedocs.io/ · https://www.sbert.net/ · https://qdrant.github.io/fastembed/ · https://docs.streamlit.io/ · https://typer.tiangolo.com/ · https://docs.pytest.org/ | [UNVERIFIED] |
 | Concepts | RAG (arXiv 2005.11401) · Lost in the Middle (2307.03172) · RAGAS (2309.15217) · LLM-as-judge (2306.05685) · TableFormer (2203.01017) · CUAD (2103.06268) | [UNVERIFIED] |
 

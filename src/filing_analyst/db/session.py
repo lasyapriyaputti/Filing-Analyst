@@ -2,11 +2,30 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from filing_analyst.settings import get_settings
+
+
+@lru_cache(maxsize=8)
+def _cached_engine(
+    dsn: str,
+    isolation_level: str | None,
+    echo: bool,
+) -> Engine:
+    kwargs: dict[str, object] = {
+        "pool_pre_ping": True,
+        "pool_recycle": 1800,
+        "pool_size": 10,
+        "max_overflow": 20,
+        "echo": echo,
+    }
+    if isolation_level is not None:
+        kwargs["isolation_level"] = isolation_level
+    return create_engine(dsn, **kwargs)
 
 
 def create_db_engine(
@@ -15,7 +34,7 @@ def create_db_engine(
     isolation_level: str | None = None,
     echo: bool = False,
 ) -> Engine:
-    """Create a SQLAlchemy engine configured for MySQL 8.4 (PyMySQL)."""
+    """Create or reuse a pooled SQLAlchemy engine for MySQL 8.4 (PyMySQL)."""
     dsn = database_url
     if dsn is None:
         settings = get_settings()
@@ -25,15 +44,7 @@ def create_db_engine(
             )
         dsn = settings.database_url.get_secret_value()
 
-    kwargs: dict[str, object] = {
-        "pool_pre_ping": True,
-        "pool_recycle": 1800,
-        "echo": echo,
-    }
-    if isolation_level is not None:
-        kwargs["isolation_level"] = isolation_level
-
-    return create_engine(dsn, **kwargs)
+    return _cached_engine(dsn, isolation_level, echo)
 
 
 def create_session_factory(engine: Engine | None = None) -> sessionmaker[Session]:

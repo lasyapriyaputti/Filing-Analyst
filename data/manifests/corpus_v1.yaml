@@ -1,0 +1,528 @@
+manifest_version: corpus_v1
+source_dataset: financebench_open@v1
+collection:
+  name: financebench_mvp_v1
+  description: MVP corpus selected from FinanceBench open sample (10 companies, 25 10-K/10-Q filings,
+    67 usable answerable questions).
+  is_public: true
+selection_policy:
+  core_companies: 5
+  total_companies: 10
+  total_documents: 25
+  allowed_forms:
+  - 10-K
+  - 10-Q
+  min_usable_target: 60
+coverage_summary:
+  total_questions: 150
+  usable_questions: 67
+  excluded_questions: 83
+  usable_by_question_type:
+    domain-relevant: 32
+    metrics-generated: 13
+    novel-generated: 22
+  usable_by_answer_type:
+    numeric: 14
+    text: 53
+  usable_by_form:
+    10-K: 57
+    10-Q: 10
+  usable_by_split:
+    dev: 24
+    test: 43
+  excluded_reasons:
+    company_not_in_corpus: 75
+    non_10k_10q_in_selected_company: 8
+companies:
+- fb_company: 3M
+  cik: '0000066740'
+  ticker: MMM
+  name: 3M Company
+  aliases:
+  - 3M
+  - 3M CO
+  - 3M Company
+  sector_gics: Industrials
+  fiscal_year_end_mmdd: '1231'
+  selection_tier: core_5
+  document_count: 3
+  usable_questions: 8
+  questions_by_type:
+    domain-relevant: 4
+    metrics-generated: 2
+    novel-generated: 2
+- fb_company: Adobe
+  cik: '0000796343'
+  ticker: ADBE
+  name: Adobe Inc.
+  aliases:
+  - Adobe
+  - ADOBE INC.
+  - Adobe Inc.
+  sector_gics: Information Technology
+  fiscal_year_end_mmdd: '1202'
+  selection_tier: added_for_coverage
+  document_count: 4
+  usable_questions: 5
+  questions_by_type:
+    domain-relevant: 1
+    metrics-generated: 3
+    novel-generated: 1
+- fb_company: Amcor
+  cik: '0001748790'
+  ticker: AMCR
+  name: Amcor plc
+  aliases:
+  - Amcor
+  - AMCOR PLC
+  - Amcor plc
+  sector_gics: Materials
+  fiscal_year_end_mmdd: '0630'
+  selection_tier: core_5
+  document_count: 3
+  usable_questions: 6
+  questions_by_type:
+    domain-relevant: 4
+    metrics-generated: 1
+    novel-generated: 1
+- fb_company: AMD
+  cik: '0000002488'
+  ticker: AMD
+  name: Advanced Micro Devices, Inc.
+  aliases:
+  - AMD
+  - ADVANCED MICRO DEVICES INC
+  - Advanced Micro Devices, Inc.
+  sector_gics: Information Technology
+  fiscal_year_end_mmdd: '1231'
+  selection_tier: core_5
+  document_count: 2
+  usable_questions: 8
+  questions_by_type:
+    domain-relevant: 5
+    metrics-generated: 1
+    novel-generated: 2
+- fb_company: American Express
+  cik: '0000004962'
+  ticker: AXP
+  name: American Express Company
+  aliases:
+  - American Express
+  - AMEX
+  - AMERICAN EXPRESS CO
+  - American Express Company
+  sector_gics: Financials
+  fiscal_year_end_mmdd: '1231'
+  selection_tier: added_for_coverage
+  document_count: 1
+  usable_questions: 7
+  questions_by_type:
+    domain-relevant: 5
+    novel-generated: 2
+- fb_company: Best Buy
+  cik: '0000764478'
+  ticker: BBY
+  name: Best Buy Co., Inc.
+  aliases:
+  - Best Buy
+  - BEST BUY CO INC
+  - Best Buy Co., Inc.
+  sector_gics: Consumer Discretionary
+  fiscal_year_end_mmdd: '0131'
+  selection_tier: core_5
+  document_count: 4
+  usable_questions: 8
+  questions_by_type:
+    domain-relevant: 3
+    metrics-generated: 2
+    novel-generated: 3
+- fb_company: Boeing
+  cik: '0000012927'
+  ticker: BA
+  name: The Boeing Company
+  aliases:
+  - Boeing
+  - BOEING CO
+  - The Boeing Company
+  sector_gics: Industrials
+  fiscal_year_end_mmdd: '1231'
+  selection_tier: core_5
+  document_count: 2
+  usable_questions: 8
+  questions_by_type:
+    domain-relevant: 4
+    metrics-generated: 1
+    novel-generated: 3
+- fb_company: PepsiCo
+  cik: '0000077476'
+  ticker: PEP
+  name: PepsiCo, Inc.
+  aliases:
+  - PepsiCo
+  - PEPSICO INC
+  - PepsiCo, Inc.
+  sector_gics: Consumer Staples
+  fiscal_year_end_mmdd: '1231'
+  selection_tier: added_for_coverage
+  document_count: 2
+  usable_questions: 6
+  questions_by_type:
+    domain-relevant: 3
+    metrics-generated: 3
+- fb_company: Pfizer
+  cik: '0000078003'
+  ticker: PFE
+  name: Pfizer Inc.
+  aliases:
+  - Pfizer
+  - PFIZER INC
+  - Pfizer Inc.
+  sector_gics: Health Care
+  fiscal_year_end_mmdd: '1231'
+  selection_tier: added_for_coverage
+  document_count: 2
+  usable_questions: 6
+  questions_by_type:
+    novel-generated: 6
+- fb_company: Verizon
+  cik: '0000732712'
+  ticker: VZ
+  name: Verizon Communications Inc.
+  aliases:
+  - Verizon
+  - VERIZON COMMUNICATIONS INC
+  - Verizon Communications Inc.
+  sector_gics: Communication Services
+  fiscal_year_end_mmdd: '1231'
+  selection_tier: added_for_coverage
+  document_count: 2
+  usable_questions: 5
+  questions_by_type:
+    domain-relevant: 3
+    novel-generated: 2
+documents:
+- company: 3M
+  company_name: 3M Company
+  ticker: MMM
+  cik: '0000066740'
+  doc_name: 3M_2018_10K
+  form: 10-K
+  fiscal_year: 2018
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/3M_2018_10K.pdf
+  sha256: faf10c53fc6f1a8aa346ec3db79145e3ae6fbb3753c8064924e174d0a973934d
+  url: https://investors.3m.com/financials/sec-filings/content/0001558370-19-000470/0001558370-19-000470.pdf
+  page_count: 160
+  usable_questions: 2
+- company: 3M
+  company_name: 3M Company
+  ticker: MMM
+  cik: '0000066740'
+  doc_name: 3M_2022_10K
+  form: 10-K
+  fiscal_year: 2022
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/3M_2022_10K.pdf
+  sha256: d5cf549543a24b04228fd2af979ff2ca94cf64fb008a789340cb9117fbcfde5d
+  url: https://investors.3m.com/financials/sec-filings/content/0000066740-23-000014/0000066740-23-000014.pdf
+  page_count: 252
+  usable_questions: 3
+- company: 3M
+  company_name: 3M Company
+  ticker: MMM
+  cik: '0000066740'
+  doc_name: 3M_2023Q2_10Q
+  form: 10-Q
+  fiscal_year: 2023
+  fiscal_period: Q2
+  path: data/external/financebench/pdfs/3M_2023Q2_10Q.pdf
+  sha256: 3e66115793459f42185feeeab4e7f07dd27ab6dd465d0694ce415e861029cf93
+  url: https://investors.3m.com/financials/sec-filings/content/0000066740-23-000058/0000066740-23-000058.pdf
+  page_count: 92
+  usable_questions: 3
+- company: Adobe
+  company_name: Adobe Inc.
+  ticker: ADBE
+  cik: '0000796343'
+  doc_name: ADOBE_2015_10K
+  form: 10-K
+  fiscal_year: 2015
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/ADOBE_2015_10K.pdf
+  sha256: f9ddba652f19e20752d98b1b4cedcebcb1a9a6d11dd23ab2e2f00f009a164c24
+  url: https://www.adobe.com/pdf-page.html?pdfTarget=aHR0cHM6Ly93d3cuYWRvYmUuY29tL2NvbnRlbnQvZGFtL2NjL2VuL2ludmVzdG9yLXJlbGF0aW9ucy9wZGZzL0FEQkUtMTBLLUZZMTUtRklOQUwucGRm
+  page_count: 116
+  usable_questions: 1
+- company: Adobe
+  company_name: Adobe Inc.
+  ticker: ADBE
+  cik: '0000796343'
+  doc_name: ADOBE_2016_10K
+  form: 10-K
+  fiscal_year: 2016
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/ADOBE_2016_10K.pdf
+  sha256: 655153cdaed14d7093e98ff75595bf850a0d2299fa851ccf5b344ebc2d5038ae
+  url: https://www.adobe.com/pdf-page.html?pdfTarget=aHR0cHM6Ly93d3cuYWRvYmUuY29tL2NvbnRlbnQvZGFtL2NjL2VuL2ludmVzdG9yLXJlbGF0aW9ucy9wZGZzL0FEQkUtMTBLLUZZMTYtRklOQUwucGRm
+  page_count: 112
+  usable_questions: 1
+- company: Adobe
+  company_name: Adobe Inc.
+  ticker: ADBE
+  cik: '0000796343'
+  doc_name: ADOBE_2017_10K
+  form: 10-K
+  fiscal_year: 2017
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/ADOBE_2017_10K.pdf
+  sha256: ace32580369138998de84a0d0e24943766aa8374a17b823fdfae980b9c1458bd
+  url: https://www.adobe.com/pdf-page.html?pdfTarget=aHR0cHM6Ly93d3cuYWRvYmUuY29tL2NvbnRlbnQvZGFtL2NjL2VuL2ludmVzdG9yLXJlbGF0aW9ucy9wZGZzL0FEQkUtMTBLLUZZMTctRklOQUwucGRm
+  page_count: 107
+  usable_questions: 1
+- company: Adobe
+  company_name: Adobe Inc.
+  ticker: ADBE
+  cik: '0000796343'
+  doc_name: ADOBE_2022_10K
+  form: 10-K
+  fiscal_year: 2022
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/ADOBE_2022_10K.pdf
+  sha256: ce8c716abac26bfa38ae6b71d703112852c8591a4bb19f7c1177beb1dfc87ad2
+  url: https://www.adobe.com/pdf-page.html?pdfTarget=aHR0cHM6Ly93d3cuYWRvYmUuY29tL2NvbnRlbnQvZGFtL2NjL2VuL2ludmVzdG9yLXJlbGF0aW9ucy9wZGZzL0FEQkUtMTBLLUZZMjItRklOQUwucGRm
+  page_count: 99
+  usable_questions: 2
+- company: Amcor
+  company_name: Amcor plc
+  ticker: AMCR
+  cik: '0001748790'
+  doc_name: AMCOR_2020_10K
+  form: 10-K
+  fiscal_year: 2020
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/AMCOR_2020_10K.pdf
+  sha256: da158d5c68835374bcc52205663aa7653af1c2a6b31b09ab775c6e02a40da026
+  url: https://portalvhds1fxb0jchzgjph.blob.core.windows.net/press-releases-attachments/1517907/Annual%20report%20%5BSection%2013%20and%2015(d)%2C%20not%20S-K%20Item%20405%5D.pdf
+  page_count: 195
+  usable_questions: 1
+- company: Amcor
+  company_name: Amcor plc
+  ticker: AMCR
+  cik: '0001748790'
+  doc_name: AMCOR_2023Q2_10Q
+  form: 10-Q
+  fiscal_year: 2023
+  fiscal_period: Q2
+  path: data/external/financebench/pdfs/AMCOR_2023Q2_10Q.pdf
+  sha256: 71c39c3f338fc81a99e128e8e871e265818657670a7d29a62c454c905f94524c
+  url: https://portalvhds1fxb0jchzgjph.blob.core.windows.net/press-releases-attachments/1516809/Quarterly%20report%20%5BSections%2013%20or%2015(d)%5D.pdf
+  page_count: 57
+  usable_questions: 1
+- company: Amcor
+  company_name: Amcor plc
+  ticker: AMCR
+  cik: '0001748790'
+  doc_name: AMCOR_2023_10K
+  form: 10-K
+  fiscal_year: 2023
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/AMCOR_2023_10K.pdf
+  sha256: 84d7a0291a12f4e68352750dccda3754c78eefdf06e0b5462046357a1ed53332
+  url: https://portalvhds1fxb0jchzgjph.blob.core.windows.net/press-releases-attachments/1556025/Annual%20report%20%5BSection%2013%20and%2015(d)%2C%20not%20S-K%20Item%20405%5D.pdf
+  page_count: 156
+  usable_questions: 4
+- company: AMD
+  company_name: Advanced Micro Devices, Inc.
+  ticker: AMD
+  cik: '0000002488'
+  doc_name: AMD_2015_10K
+  form: 10-K
+  fiscal_year: 2015
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/AMD_2015_10K.pdf
+  sha256: 105fff1c4af84a3d974b0f3fa224122e782aedca60fa3609f2789c80549dd8f6
+  url: https://ir.amd.com/sec-filings/filter/annual-filings/content/0000002488-16-000111/0000002488-16-000111.pdf
+  page_count: 215
+  usable_questions: 1
+- company: AMD
+  company_name: Advanced Micro Devices, Inc.
+  ticker: AMD
+  cik: '0000002488'
+  doc_name: AMD_2022_10K
+  form: 10-K
+  fiscal_year: 2022
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/AMD_2022_10K.pdf
+  sha256: a3bd74088fae0ad4aa03d04998a1f4c64fd0b3c693841601b0ac49b46cf5c1f4
+  url: https://ir.amd.com/sec-filings/content/0000002488-23-000047/0000002488-23-000047.pdf
+  page_count: 121
+  usable_questions: 7
+- company: American Express
+  company_name: American Express Company
+  ticker: AXP
+  cik: '0000004962'
+  doc_name: AMERICANEXPRESS_2022_10K
+  form: 10-K
+  fiscal_year: 2022
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/AMERICANEXPRESS_2022_10K.pdf
+  sha256: d3bbc7ab23d6160e07eab50a359e4d68c40efff9fde3baa168e7c40e06f568e6
+  url: https://s26.q4cdn.com/747928648/files/doc_financials/2022/q4/AMEX-10K-4Q22.pdf
+  page_count: 260
+  usable_questions: 7
+- company: Best Buy
+  company_name: Best Buy Co., Inc.
+  ticker: BBY
+  cik: '0000764478'
+  doc_name: BESTBUY_2017_10K
+  form: 10-K
+  fiscal_year: 2017
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/BESTBUY_2017_10K.pdf
+  sha256: 4570187fa697f252e08c8f99c409446fbcde05b08358851d34d4cb1c8bd1cec8
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000764478/47c2227c-aa33-4fe8-b14c-5f77bc63857e.pdf
+  page_count: 109
+  usable_questions: 1
+- company: Best Buy
+  company_name: Best Buy Co., Inc.
+  ticker: BBY
+  cik: '0000764478'
+  doc_name: BESTBUY_2019_10K
+  form: 10-K
+  fiscal_year: 2019
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/BESTBUY_2019_10K.pdf
+  sha256: d3228e9acd2ce498b97a9d2cb99c2330b9a04687b7947908646d205b3eadf30d
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000764478/17bef9d1-6ef1-4a53-beb8-9c12b07a4a0e.pdf
+  page_count: 107
+  usable_questions: 1
+- company: Best Buy
+  company_name: Best Buy Co., Inc.
+  ticker: BBY
+  cik: '0000764478'
+  doc_name: BESTBUY_2023_10K
+  form: 10-K
+  fiscal_year: 2023
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/BESTBUY_2023_10K.pdf
+  sha256: 7ca465d31a08be29e8c08d756644d33d818c7254a1215720f265227005cda696
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000764478/a7d1c855-4d22-48e4-9d17-b5f5af923dbe.pdf
+  page_count: 75
+  usable_questions: 3
+- company: Best Buy
+  company_name: Best Buy Co., Inc.
+  ticker: BBY
+  cik: '0000764478'
+  doc_name: BESTBUY_2024Q2_10Q
+  form: 10-Q
+  fiscal_year: 2024
+  fiscal_period: Q2
+  path: data/external/financebench/pdfs/BESTBUY_2024Q2_10Q.pdf
+  sha256: cf9efb922bdd28d726d7e1605c5fa1f263dda72e033989e3bc9ee3a3bb356c03
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000764478/5e179976-086d-4c3c-af0c-85fda4b35b9d.pdf
+  page_count: 30
+  usable_questions: 3
+- company: Boeing
+  company_name: The Boeing Company
+  ticker: BA
+  cik: '0000012927'
+  doc_name: BOEING_2018_10K
+  form: 10-K
+  fiscal_year: 2018
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/BOEING_2018_10K.pdf
+  sha256: 6f1ace34b3b01778ad7d92d43ccd2f76513d5159ef48fbc07b510296cf2d07dc
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000012927/fdc164e4-475f-416e-ac75-acd03df4d646.pdf
+  page_count: 136
+  usable_questions: 1
+- company: Boeing
+  company_name: The Boeing Company
+  ticker: BA
+  cik: '0000012927'
+  doc_name: BOEING_2022_10K
+  form: 10-K
+  fiscal_year: 2022
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/BOEING_2022_10K.pdf
+  sha256: 09285ff7ee737d3302977104aa05cc53c9dfb0161f3461a89b583dc38b9f2ab6
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000012927/c93682a4-8b3c-4251-a2ed-97c4e474a214.pdf
+  page_count: 190
+  usable_questions: 7
+- company: PepsiCo
+  company_name: PepsiCo, Inc.
+  ticker: PEP
+  cik: '0000077476'
+  doc_name: PEPSICO_2021_10K
+  form: 10-K
+  fiscal_year: 2021
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/PEPSICO_2021_10K.pdf
+  sha256: f2c7cf1969c7f6dfc8c0596824e1d6b3cc70f662ee2dd06be84bb27af5635364
+  url: https://pepsico.gcs-web.com/static-files/a5a1d988-8e28-4dc7-ac4e-e6a2abfd0310
+  page_count: 549
+  usable_questions: 1
+- company: PepsiCo
+  company_name: PepsiCo, Inc.
+  ticker: PEP
+  cik: '0000077476'
+  doc_name: PEPSICO_2022_10K
+  form: 10-K
+  fiscal_year: 2022
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/PEPSICO_2022_10K.pdf
+  sha256: 7d8a9f3374e429c58f101319e2da8a0e601a89859e1e4f6854163dd5f8ce6b47
+  url: https://pepsico.gcs-web.com/static-files/d051bdd6-c6d2-4814-826f-ece589b88d4c
+  page_count: 503
+  usable_questions: 5
+- company: Pfizer
+  company_name: Pfizer Inc.
+  ticker: PFE
+  cik: '0000078003'
+  doc_name: PFIZER_2021_10K
+  form: 10-K
+  fiscal_year: 2021
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/PFIZER_2021_10K.pdf
+  sha256: ff3307d5f633c5dbe59a976f5ff5e086af04ba5a5135f2b6411c89538a22a665
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000078003/fa35a206-5bac-4a7a-9571-1e194b4436b5.pdf
+  page_count: 143
+  usable_questions: 3
+- company: Pfizer
+  company_name: Pfizer Inc.
+  ticker: PFE
+  cik: '0000078003'
+  doc_name: Pfizer_2023Q2_10Q
+  form: 10-Q
+  fiscal_year: 2023
+  fiscal_period: Q2
+  path: data/external/financebench/pdfs/Pfizer_2023Q2_10Q.pdf
+  sha256: bf6c059a1dd71bd56581c94bce650bd85b56de2f4d0a25b45f05804a8bd6684d
+  url: https://d18rn0p25nwr6d.cloudfront.net/CIK-0000078003/c7518e4a-3aaf-4987-ae85-27460d0f526c.pdf
+  page_count: 72
+  usable_questions: 3
+- company: Verizon
+  company_name: Verizon Communications Inc.
+  ticker: VZ
+  cik: '0000732712'
+  doc_name: VERIZON_2021_10K
+  form: 10-K
+  fiscal_year: 2021
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/VERIZON_2021_10K.pdf
+  sha256: f7fcb508f920e3df9a07bc858a6d9f0d3cd1e976a46efe72375c9ffb983822ac
+  url: https://www.verizon.com/about/sites/default/files/2021-Annual-Report-on-Form-10-K.pdf
+  page_count: 120
+  usable_questions: 2
+- company: Verizon
+  company_name: Verizon Communications Inc.
+  ticker: VZ
+  cik: '0000732712'
+  doc_name: VERIZON_2022_10K
+  form: 10-K
+  fiscal_year: 2022
+  fiscal_period: FY
+  path: data/external/financebench/pdfs/VERIZON_2022_10K.pdf
+  sha256: 403d7346e8a059472863d1789527f16e5127a61c2f6c4429012e6227f27576d7
+  url: https://www.verizon.com/about/sites/default/files/2022-Annual-Report-on-Form-10K.pdf
+  page_count: 124
+  usable_questions: 3

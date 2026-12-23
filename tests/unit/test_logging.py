@@ -53,12 +53,12 @@ def test_logging_redacts_keys_authorization_and_settings() -> None:
     fake_api_key = "fake-api-key-12345"
     fake_custom_key = "fake-custom-key-67890"
     fake_auth = "Bearer secret-bearer-token-xyz"
-    fake_anthropic = "sk-ant-fakekeyvalue99999"
+    fake_groq = "gsk_fakekeyvalue99999999"
     fake_db_pass = "superSecretDbPass"  # noqa: S105
 
     settings = Settings(
         _env_file=None,
-        anthropic_api_key=SecretStr(fake_anthropic),
+        groq_api_key=SecretStr(fake_groq),
         api_key=SecretStr(fake_api_key),
         database_url=SecretStr(f"mysql+pymysql://fa:{fake_db_pass}@127.0.0.1:3306/fa"),
     )
@@ -73,7 +73,7 @@ def test_logging_redacts_keys_authorization_and_settings() -> None:
             "X-Api-Key": fake_api_key,
             "Accept": "application/json",
         },
-        msg_with_inline=f"header Authorization {fake_auth} and key {fake_anthropic}",
+        msg_with_inline=f"header Authorization {fake_auth} and key {fake_groq}",
         dsn=f"mysql+pymysql://fa:{fake_db_pass}@127.0.0.1:3306/fa",
         settings=settings,
     )
@@ -83,7 +83,7 @@ def test_logging_redacts_keys_authorization_and_settings() -> None:
         fake_api_key,
         fake_custom_key,
         "secret-bearer-token-xyz",
-        fake_anthropic,
+        fake_groq,
         fake_db_pass,
     )
     for secret in secrets:
@@ -96,7 +96,7 @@ def test_logging_redacts_keys_authorization_and_settings() -> None:
     assert payload["headers"]["Authorization"] == REDACTED
     assert payload["headers"]["X-Api-Key"] == REDACTED
     assert payload["headers"]["Accept"] == "application/json"
-    assert payload["settings"]["anthropic_api_key"] == REDACTED
+    assert payload["settings"]["groq_api_key"] == REDACTED
     assert payload["settings"]["database_url"] == REDACTED
     assert f":{REDACTED}@" in payload["dsn"]
 

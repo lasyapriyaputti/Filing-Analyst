@@ -101,6 +101,10 @@ class ProviderError(LLMClientError):
 class TransientProviderError(LLMClientError):
     """Retryable transient provider error (429, timeout, 5xx, connection)."""
 
+    def __init__(self, message: str, *, retry_after_s: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after_s = retry_after_s
+
 
 class ReplayCacheMissError(LLMClientError):
     """Raised in ``replay`` mode when no cached response exists for the request."""
@@ -179,10 +183,19 @@ class LLMClient:
         provider_name: str | None = None,
         max_retries: int = 2,
         base_backoff_s: float = 1.0,
+        max_backoff_s: float = 60.0,
         sleep_fn: Callable[[float], None] = time.sleep,
         default_max_tokens: int = 4096,
         repair_retries: int = 1,
     ) -> None:
+        if max_retries < 0:
+            raise ValueError(f"max_retries must be >= 0, got {max_retries}")
+        if base_backoff_s < 0.0:
+            raise ValueError(f"base_backoff_s must be >= 0.0, got {base_backoff_s}")
+        if max_backoff_s < 0.0:
+            raise ValueError(f"max_backoff_s must be >= 0.0, got {max_backoff_s}")
+        if repair_retries < 0:
+            raise ValueError(f"repair_retries must be >= 0, got {repair_retries}")
         self._provider = provider
         self._cache = cache
         self._pricing = pricing if pricing is not None else load_pricing()
@@ -190,10 +203,11 @@ class LLMClient:
         self._provider_name = (
             provider_name
             if provider_name is not None
-            else (provider.provider_name if provider is not None else "anthropic")
+            else (provider.provider_name if provider is not None else "groq")
         )
         self._max_retries = max_retries
         self._base_backoff_s = base_backoff_s
+        self._max_backoff_s = max_backoff_s
         self._sleep = sleep_fn
         self._default_max_tokens = default_max_tokens
         self._default_repair_retries = repair_retries
@@ -225,13 +239,38 @@ class LLMClient:
                 )
             except TransientProviderError as exc:
                 if attempt >= self._max_retries:
-                    raise
-                delay = self._base_backoff_s * (2**attempt) + random.uniform(0.0, 0.25)  # noqa: S311
+                    attempts = attempt + 1
+                    self._logger.error(
+                        "llm_retries_exhausted",
+                        model=model,
+                        mode=self._mode,
+                        attempts=attempts,
+                        max_retries=self._max_retries,
+                        retry_after_s=exc.retry_after_s,
+                        error=str(exc),
+                    )
+                    raise TransientProviderError(
+                        f"{exc} (retries exhausted after {attempts} attempt(s), "
+                        f"max_retries={self._max_retries})",
+                        retry_after_s=exc.retry_after_s,
+                    ) from exc
+                raw_backoff = self._base_backoff_s * (2**attempt) + random.uniform(0.0, 0.25)  # noqa: S311
+                bounded_backoff = (
+                    min(self._max_backoff_s, raw_backoff)
+                    if self._max_backoff_s > 0.0
+                    else raw_backoff
+                )
+                delay = (
+                    max(bounded_backoff, exc.retry_after_s)
+                    if exc.retry_after_s is not None
+                    else bounded_backoff
+                )
                 self._logger.warning(
                     "llm_transient_retry",
                     model=model,
                     attempt=attempt + 1,
                     delay_s=round(delay, 3),
+                    retry_after_s=exc.retry_after_s,
                     error=str(exc),
                 )
                 self._sleep(delay)
@@ -263,6 +302,8 @@ class LLMClient:
             cache_key=cache_key,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
+            cache_read_input_tokens=usage.cache_read_input_tokens,
+            total_tokens=usage.total_tokens,
             cost_usd=str(cost) if cost is not None else None,
         )
         return LLMResponse(
@@ -358,6 +399,8 @@ class LLMClient:
             cache_key=cache_key,
             input_tokens=result.usage.input_tokens,
             output_tokens=result.usage.output_tokens,
+            cache_read_input_tokens=result.usage.cache_read_input_tokens,
+            total_tokens=result.usage.total_tokens,
             cost_usd=str(cost) if cost is not None else None,
         )
         return LLMResponse(

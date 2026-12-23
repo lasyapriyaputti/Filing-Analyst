@@ -18,7 +18,7 @@ AppEnv = Literal["dev", "test", "prod"]
 
 
 class Settings(BaseSettings):
-    """Typed runtime configuration sourced from ``FA_*`` and ``ANTHROPIC_API_KEY``."""
+    """Typed runtime configuration sourced from ``FA_*`` and ``GROQ_API_KEY``."""
 
     model_config = SettingsConfigDict(
         env_prefix="FA_",
@@ -32,9 +32,9 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_api_key: SecretStr | None = None
-    anthropic_api_key: SecretStr | None = Field(
+    groq_api_key: SecretStr | None = Field(
         default=None,
-        validation_alias=AliasChoices("anthropic_api_key", "ANTHROPIC_API_KEY"),
+        validation_alias=AliasChoices("groq_api_key", "GROQ_API_KEY"),
     )
     edgar_user_agent: str | None = None
     edgar_max_rps: float = Field(default=8.0, gt=0.0, le=8.0)

@@ -23,7 +23,7 @@ _SECRET_KEY_RE = re.compile(
     re.IGNORECASE,
 )
 _BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._\-~+/=]+")
-_ANTHROPIC_KEY_RE = re.compile(r"\bsk-ant-[A-Za-z0-9\-_]{8,}\b")
+_GROQ_KEY_RE = re.compile(r"\bgsk_[A-Za-z0-9\-_]{8,}\b")
 _URL_CRED_RE = re.compile(r"(://[^:/@\s]+):([^@\s]+)@")
 
 
@@ -54,7 +54,7 @@ def request_id_context(request_id: str | None) -> Iterator[None]:
 
 def _scrub_string(value: str) -> str:
     value = _BEARER_RE.sub(f"Bearer {REDACTED}", value)
-    value = _ANTHROPIC_KEY_RE.sub(REDACTED, value)
+    value = _GROQ_KEY_RE.sub(REDACTED, value)
     value = _URL_CRED_RE.sub(rf"\1:{REDACTED}@", value)
     return value
 

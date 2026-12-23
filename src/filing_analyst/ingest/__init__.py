@@ -1,5 +1,19 @@
 """Corpus ingestion and external benchmark dataset loaders."""
 
+from filing_analyst.ingest.edgar_client import (
+    ALLOWED_SEC_HOSTS,
+    DisallowedHostError,
+    EdgarClient,
+    EdgarConfigError,
+    EdgarDownloadResult,
+    EdgarError,
+    EdgarFiling,
+    EdgarHttpError,
+    TickerNotFoundError,
+    normalize_cik,
+    validate_sec_url,
+    validate_user_agent,
+)
 from filing_analyst.ingest.financebench import (
     FINANCEBENCH_ARCHIVE_URL,
     FINANCEBENCH_DATASET_NAME,
@@ -13,8 +27,26 @@ from filing_analyst.ingest.financebench import (
     join_and_normalize_questions,
     load_financebench_records,
 )
+from filing_analyst.ingest.rate_limit import (
+    SEC_MAX_RPS,
+    CircuitBreaker,
+    CircuitOpenError,
+    CircuitState,
+    RateLimiter,
+)
 
 __all__ = [
+    "ALLOWED_SEC_HOSTS",
+    "CircuitBreaker",
+    "CircuitOpenError",
+    "CircuitState",
+    "DisallowedHostError",
+    "EdgarClient",
+    "EdgarConfigError",
+    "EdgarDownloadResult",
+    "EdgarError",
+    "EdgarFiling",
+    "EdgarHttpError",
     "FINANCEBENCH_ARCHIVE_URL",
     "FINANCEBENCH_DATASET_NAME",
     "FINANCEBENCH_DATASET_VERSION",
@@ -22,8 +54,14 @@ __all__ = [
     "FinanceBenchIngestSummary",
     "FinanceBenchPaths",
     "NormalizedFinanceBenchQuestion",
+    "RateLimiter",
+    "SEC_MAX_RPS",
+    "TickerNotFoundError",
     "download_financebench",
     "fetch_and_load_financebench",
     "join_and_normalize_questions",
     "load_financebench_records",
+    "normalize_cik",
+    "validate_sec_url",
+    "validate_user_agent",
 ]
